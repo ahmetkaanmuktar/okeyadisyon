@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Okey Skor Takip</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .settings-section {
+            margin-bottom: 25px;
+        }
+
+        .settings-section h3 {
+            margin-bottom: 15px;
+            color: #4a5568;
+            font-size: 1.2rem;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .radio-group input {
+            margin-right: 8px;
+            transform: scale(1.2);
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .team-section {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .team-section h4 {
+            margin-bottom: 15px;
+            color: #2d3748;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #edf2f7;
+        }
+
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .score-table th,
+        .score-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .score-table th {
+            background: #f7fafc;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .score-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .score-input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .milestone-banner {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .milestone-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .milestone-score {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .winner-banner {
+            background: linear-gradient(135deg, #48bb78, #38b2ac);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: celebration 2s ease-in-out;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .dark-mode {
+            background: #1a202c;
+            color: #e2e8f0;
+        }
+
+        .dark-mode .card {
+            background: #2d3748;
+            color: #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .radio-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .controls, .btn {
+                display: none !important;
+            }
+            
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Okey Skor Takip</h1>
+            <p>Mobil uyumlu skor takip uygulaması</p>
+        </div>
+
+        <!-- Kazanan Banner -->
+        <div id="winnerBanner" class="winner-banner hidden">
+            <h2>🎉 Tebrikler! 🎉</h2>
+            <p id="winnerText"></p>
+        </div>
+
+        <!-- Milestone Banner -->
+        <div id="milestoneBanner" class="milestone-banner hidden">
+            <h3>🎯 Ara Toplam</h3>
+            <div id="milestoneScores" class="milestone-scores"></div>
+        </div>
+
+        <!-- Ayarlar Kartı -->
+        <div id="settingsCard" class="card">
+            <div class="settings-section">
+                <h3>Oyun Modu</h3>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="gameMode" value="solo" checked>
+                        👤 Tekli (4 Oyuncu)
+                    </label>
+                    <label>
+                        <input type="radio" name="gameMode" value="teams">
+                        👥 Eşli (2 Takım)
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Hedef El Sayısı</h3>
+                <select id="targetRounds">
+                    <option value="7">7 El</option>
+                    <option value="11">11 El</option>
+                    <option value="15">15 El</option>
+                </select>
+            </div>
+
+            <div class="settings-section">
+                <h3 id="playersTitle">Oyuncu İsimleri</h3>
+                <div id="playersContainer" class="players-grid">
+                    <!-- Oyuncu input alanları buraya gelecek -->
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button id="startBtn" class="btn btn-primary">🚀 Oyunu Başlat</button>
+            </div>
+        </div>
+
+        <!-- Oyun Kartı -->
+        <div id="gameCard" class="card hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h3 id="gameTitle">Skor Tablosu</h3>
+                <div class="controls">
+                    <button id="undoBtn" class="btn btn-secondary">↶ Geri Al</button>
+                    <button id="resetBtn" class="btn btn-secondary">🔄 Sıfırla</button>
+                    <button id="printBtn" class="btn btn-secondary">🖨️ Yazdır</button>
+                    <button id="darkModeBtn" class="btn btn-secondary">🌙</button>
+                </div>
+            </div>
+
+            <div id="tableContainer">
+                <!-- Skor tablosu buraya gelecek -->
+            </div>
+
+            <div id="gameControls" class="controls">
+                <button id="addRoundBtn" class="btn btn-primary">✅ El Ekle</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global değişkenler
+        let gameData = {
+            mode: 'solo',
+            targetRounds: 7,
+            players: {
+                solo: ['', '', '', ''],
+                teams: {
+                    teamA: { name: '', players: ['', ''] },
+                    teamB: { name: '', players: ['', ''] }
+                }
+            },
+            scores: [],
+            currentRound: [],
+            gameStarted: false,
+            darkMode: false
+        };
+
+        // LocalStorage anahtar
+        const STORAGE_KEY = 'okey-game-data';
+
+        // DOM elementleri
+        const settingsCard = document.getElementById('settingsCard');
+        const gameCard = document.getElementById('gameCard');
+        const playersContainer = document.getElementById('playersContainer');
+        const playersTitle = document.getElementById('playersTitle');
+        const startBtn = document.getElementById('startBtn');
+        const gameTitle = document.getElementById('gameTitle');
+        const tableContainer = document.getElementById('tableContainer');
+        const addRoundBtn = document.getElementById('addRoundBtn');
+        const undoBtn = document.getElementById('undoBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const printBtn = document.getElementById('printBtn');
+        const darkModeBtn = document.getElementById('darkModeBtn');
+        const milestoneBanner = document.getElementById('milestoneBanner');
+        const winnerBanner = document.getElementById('winnerBanner');
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            setupEventListeners();
+            updatePlayersInput();
+            
+            if (gameData.gameStarted) {
+                showGame();
+            }
+        });
+
+        // Event listener'ları ayarla
+        function setupEventListeners() {
+            // Oyun modu değişikliği
+            document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    gameData.mode = this.value;
+                    updatePlayersInput();
+                    saveToStorage();
+                });
+            });
+
+            // Hedef el sayısı değişikliği
+            document.getElementById('targetRounds').addEventListener('change', function() {
+                gameData.targetRounds = parseInt(this.value);
+                saveToStorage();
+            });
+
+            // Buton event'leri
+            startBtn.addEventListener('click', startGame);
+            addRoundBtn.addEventListener('click', addRound);
+            undoBtn.addEventListener('click', undoLastRound);
+            resetBtn.addEventListener('click', resetGame);
+            printBtn.addEventListener('click', () => window.print());
+            darkModeBtn.addEventListener('click', toggleDarkMode);
+        }
+
+        // Oyuncu input alanlarını güncelle
+        function updatePlayersInput() {
+            playersContainer.innerHTML = '';
+            
+            if (gameData.mode === 'solo') {
+                playersTitle.textContent = 'Oyuncu İsimleri';
+                
+                for (let i = 0; i < 4; i++) {
+                    const div = document.createElement('div');
+                    div.innerHTML = `
+                        <label>Oyuncu ${i + 1}</label>
+                        <input type="text" placeholder="Oyuncu ${i + 1}" 
+                               value="${gameData.players.solo[i]}" 
+                               onchange="updatePlayerName('solo', ${i}, this.value)">
+                    `;
+                    playersContainer.appendChild(div);
+                }
+            } else {
+                playersTitle.textContent = 'Takım ve Oyuncu İsimleri';
+                
+                // Takım A
+                const teamADiv = document.createElement('div');
+                teamADiv.className = 'team-section';
+                teamADiv.innerHTML = `
+                    <h4>Takım A</h4>
+                    <input type="text" placeholder="Takım A" 
+                           value="${gameData.players.teams.teamA.name}" 
+                           onchange="updateTeamName('teamA', this.value)">
+                    <input type="text" placeholder="Oyuncu 1" 
+                           value="${gameData.players.teams.teamA.players[0]}" 
+                           onchange="updateTeamPlayer('teamA', 0, this.value)">
+                    <input type="text" placeholder="Oyuncu 2" 
+                           value="${gameData.players.teams.teamA.players[1]}" 
+                           onchange="updateTeamPlayer('teamA', 1, this.value)">
+                `;
+                
+                // Takım B
+                const teamBDiv = document.createElement('div');
+                teamBDiv.className = 'team-section';
+                teamBDiv.innerHTML = `
+                    <h4>Takım B</h4>
+                    <input type="text" placeholder="Takım B" 
+                           value="${gameData.players.teams.teamB.name}" 
+                           onchange="updateTeamName('teamB', this.value)">
+                    <input type="text" placeholder="Oyuncu 1" 
+                           value="${gameData.players.teams.teamB.players[0]}" 
+                           onchange="updateTeamPlayer('teamB', 0, this.value)">
+                    <input type="text" placeholder="Oyuncu 2" 
+                           value="${gameData.players.teams.teamB.players[1]}" 
+                           onchange="updateTeamPlayer('teamB', 1, this.value)">
+                `;
+                
+                playersContainer.appendChild(teamADiv);
+                playersContainer.appendChild(teamBDiv);
+            }
+        }
+
+        // Oyuncu adını güncelle
+        function updatePlayerName(mode, index, value) {
+            gameData.players[mode][index] = value;
+            saveToStorage();
+        }
+
+        // Takım adını güncelle
+        function updateTeamName(team, value) {
+            gameData.players.teams[team].name = value;
+            saveToStorage();
+        }
+
+        // Takım oyuncusunu güncelle
+        function updateTeamPlayer(team, index, value) {
+            gameData.players.teams[team].players[index] = value;
+            saveToStorage();
+        }
+
+        // Oyunu başlat
+        function startGame() {
+            // Form validasyonu
+            if (!validateForm()) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            gameData.gameStarted = true;
+            gameData.scores = [];
+            gameData.currentRound = [];
+            
+            showGame();
+            saveToStorage();
+        }
+
+        // Form validasyonu
+        function validateForm() {
+            if (gameData.mode === 'solo') {
+                return gameData.players.solo.every(name => name.trim() !== '');
+            } else {
+                return (
+                    gameData.players.teams.teamA.name.trim() !== '' &&
+                    gameData.players.teams.teamB.name.trim() !== '' &&
+                    gameData.players.teams.teamA.players.every(name => name.trim() !== '') &&
+                    gameData.players.teams.teamB.players.every(name => name.trim() !== '')
+                );
+            }
+        }
+
+        // Oyun ekranını göster
+        function showGame() {
+            settingsCard.classList.add('hidden');
+            gameCard.classList.remove('hidden');
+            
+            updateGameTitle();
+            createScoreTable();
+            checkMilestone();
+            checkWinner();
+        }
+
+        // Oyun başlığını güncelle
+        function updateGameTitle() {
+            const mode = gameData.mode === 'solo' ? 'Tekli' : 'Eşli';
+            gameTitle.textContent = `Skor Tablosu - ${mode} Mod (${gameData.scores.length}/${gameData.targetRounds} El)`;
+        }
+
+        // Skor tablosunu oluştur
+        function createScoreTable() {
+            let html = '<table class="score-table"><thead><tr><th>El</th>';
+            
+            if (gameData.mode === 'solo') {
+                gameData.players.solo.forEach(name => {
+                    html += `<th>${name || 'Oyuncu'}</th>`;
+                });
+            } else {
+                html += `<th>${gameData.players.teams.teamA.name || 'Takım A'}</th>`;
+                html += `<th>${gameData.players.teams.teamB.name || 'Takım B'}</th>`;
+            }
+            
+            html += '<th>El Toplamı</th></tr></thead><tbody>';
+
+            // Tamamlanan eller
+            gameData.scores.forEach((round, index) => {
+                html += `<tr><td>${index + 1}</td>`;
+                round.forEach(score => {
+                    html += `<td>${score}</td>`;
+                });
+                const roundTotal = round.reduce((sum, score) => sum + score, 0);
+                html += `<td><strong>${roundTotal}</strong></td></tr>`;
+            });
+
+            // Mevcut el (henüz tamamlanmamış)
+            if (gameData.scores.length < gameData.targetRounds) {
+                html += `<tr style="background-color: #fff3cd;"><td>${gameData.scores.length + 1}</td>`;
+                
+                const playerCount = gameData.mode === 'solo' ? 4 : 2;
+                for (let i = 0; i < playerCount; i++) {
+                    const value = gameData.currentRound[i] || '';
+                    html += `<td><input type="number" class="score-input" value="${value}" 
+                             onchange="updateCurrentScore(${i}, this.value)" 
+                             min="0" max="999" placeholder="0"></td>`;
+                }
+                
+                const currentTotal = gameData.currentRound.reduce((sum, score) => sum + (parseInt(score) || 0), 0);
+                html += `<td><strong>${currentTotal || '-'}</strong></td></tr>`;
+            }
+
+            // Toplam satırı
+            html += '<tr style="background-color: #e3f2fd; font-weight: bold;"><td>TOPLAM</td>';
+            const totals = calculateTotals();
+            totals.forEach(total => {
+                html += `<td>${total}</td>`;
+            });
+            const grandTotal = totals.reduce((sum, total) => sum + total, 0);
+            html += `<td><strong>${grandTotal}</strong></td></tr>';
+
+            html += '</tbody></table>';
+            tableContainer.innerHTML = html;
+        }
+
+        // Mevcut el skorunu güncelle
+        function updateCurrentScore(index, value) {
+            if (!gameData.currentRound) gameData.currentRound = [];
+            gameData.currentRound[index] = value;
+            createScoreTable(); // Tabloyu yeniden oluştur
+            saveToStorage();
+        }
+
+        // Toplamları hesapla
+        function calculateTotals() {
+            const playerCount = gameData.mode === 'solo' ? 4 : 2;
+            const totals = [];
+            
+            for (let i = 0; i < playerCount; i++) {
+                const total = gameData.scores.reduce((sum, round) => sum + (round[i] || 0), 0);
+                totals.push(total);
+            }
+            
+            return totals;
+        }
+
+        // El ekle
+        function addRound() {
+            if (!gameData.currentRound || gameData.currentRound.length === 0) {
+                alert('Lütfen skorları girin!');
+                return;
+            }
+
+            const playerCount = gameData.mode === 'solo' ? 4 : 2;
+            
+            // Tüm skorların girildiğini kontrol et
+            for (let i = 0; i < playerCount; i++) {
+                if (!gameData.currentRound[i] || gameData.currentRound[i] === '') {
+                    alert('Lütfen tüm skorları girin!');
+                    return;
+                }
+                
+                const score = parseInt(gameData.currentRound[i]);
+                if (isNaN(score) || score < 0 || score > 999) {
+                    alert('Skorlar 0-999 arası olmalıdır!');
+                    return;
+                }
+            }
+
+            // Skoru ekle
+            const roundScores = gameData.currentRound.map(score => parseInt(score));
+            gameData.scores.push(roundScores);
+            gameData.currentRound = [];
+            
+            createScoreTable();
+            updateGameTitle();
+            checkMilestone();
+            checkWinner();
+            saveToStorage();
+        }
+
+        // Son eli geri al
+        function undoLastRound() {
+            if (gameData.scores.length > 0) {
+                gameData.scores.pop();
+                createScoreTable();
+                updateGameTitle();
+                hideMilestone();
+                hideWinner();
+                saveToStorage();
+            }
+        }
+
+        // Milestone kontrol et
+        function checkMilestone() {
+            const milestoneRound = gameData.targetRounds - 1;
+            if (gameData.scores.length === milestoneRound) {
+                showMilestone();
+            } else {
+                hideMilestone();
+            }
+        }
+
+        // Milestone göster
+        function showMilestone() {
+            const totals = calculateTotals();
+            let html = '';
+            
+            if (gameData.mode === 'solo') {
+                gameData.players.solo.forEach((name, index) => {
+                    html += `
+                        <div class="milestone-score">
+                            <div><strong>${name || `Oyuncu ${index + 1}`}</strong></div>
+                            <div style="font-size: 1.5rem;">${totals[index]}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += `
+                    <div class="milestone-score">
+                        <div><strong>${gameData.players.teams.teamA.name || 'Takım A'}</strong></div>
+                        <div style="font-size: 1.5rem;">${totals[0]}</div>
+                    </div>
+                    <div class="milestone-score">
+                        <div><strong>${gameData.players.teams.teamB.name || 'Takım B'}</strong></div>
+                        <div style="font-size: 1.5rem;">${totals[1]}</div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('milestoneScores').innerHTML = html;
+            milestoneBanner.classList.remove('hidden');
+        }
+
+        // Milestone gizle
+        function hideMilestone() {
+            milestoneBanner.classList.add('hidden');
+        }
+
+        // Kazanan kontrol et
+        function checkWinner() {
+            if (gameData.scores.length >= gameData.targetRounds) {
+                showWinner();
+            } else {
+                hideWinner();
+            }
+        }
+
+        // Kazananı göster
+        function showWinner() {
+            const totals = calculateTotals();
+            let winner = '';
+            
+            if (gameData.mode === 'solo') {
+                const maxScore = Math.max(...totals);
+                const winnerIndex = totals.indexOf(maxScore);
+                winner = `${gameData.players.solo[winnerIndex]} oyunu kazandı! (${maxScore} puan)`;
+            } else {
+                if (totals[0] > totals[1]) {
+                    winner = `${gameData.players.teams.teamA.name} takımı kazandı! (${totals[0]} puan)`;
+                } else if (totals[1] > totals[0]) {
+                    winner = `${gameData.players.teams.teamB.name} takımı kazandı! (${totals[1]} puan)`;
+                } else {
+                    winner = `Oyun berabere bitti! (${totals[0]} puan)`;
+                }
+            }
+            
+            document.getElementById('winnerText').textContent = winner;
+            winnerBanner.classList.remove('hidden');
+        }
+
+        // Kazananı gizle
+        function hideWinner() {
+            winnerBanner.classList.add('hidden');
+        }
+
+        // Oyunu sıfırla
+        function resetGame() {
+            if (confirm('Oyunu sıfırlamak istediğinizden emin misiniz?')) {
+                gameData.gameStarted = false;
+                gameData.scores = [];
+                gameData.currentRound = [];
+                
+                settingsCard.classList.remove('hidden');
+                gameCard.classList.add('hidden');
+                hideMilestone();
+                hideWinner();
+                
+                saveToStorage();
+            }
+        }
+
+        // Karanlık mod toggle
+        function toggleDarkMode() {
+            gameData.darkMode = !gameData.darkMode;
+            document.body.classList.toggle('dark-mode', gameData.darkMode);
+            darkModeBtn.textContent = gameData.darkMode ? '☀️' : '🌙';
+            saveToStorage();
+        }
+
+        // LocalStorage'a kaydet
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(gameData));
+        }
+
+        // LocalStorage'dan yükle
+        function loadFromStorage() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    gameData = { ...gameData, ...data };
+                    
+                    // UI'yi güncelle
+                    document.querySelector(`input[name="gameMode"][value="${gameData.mode}"]`).checked = true;
+                    document.getElementById('targetRounds').value = gameData.targetRounds;
+                    
+                    if (gameData.darkMode) {
+                        document.body.classList.add('dark-mode');
+                        darkModeBtn.textContent = '☀️';
+                    }
+                } catch (error) {
+                    console.error('LocalStorage verisi yüklenirken hata:', error);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
